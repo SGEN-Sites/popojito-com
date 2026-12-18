@@ -88,21 +88,36 @@
   // Films: load when near the viewport, pause when away. Never under reduced motion or Save-Data.
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   if (!reduce && !saveData && hasIO) {
+    // AV1 only where the browser decodes it smoothly (and, on phones, in hardware); H.264 everywhere else.
+    const av1 = (k, wd, ht, phone) => {
+      if (!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) return Promise.resolve(false);
+      const level = wd * ht > 2228224 ? '12' : '08';
+      return navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.' + level + 'M.08"', width: wd, height: ht, bitrate: 4000000, framerate: 24 } })
+        .then((r) => !!(r && r.supported && r.smooth && (r.powerEfficient || !phone)))
+        .catch(() => false);
+    };
     d.querySelectorAll('video[data-desk]').forEach((v) => {
-      const phone = w.matchMedia('(max-width: 767px)').matches;
-      const src = phone ? v.dataset.phone : v.dataset.desk;
+      // The hero reel picks its portrait cut for any portrait screen; other films go by width.
+      const phone = w.matchMedia(v.dataset.pick === 'aspect' ? '(max-aspect-ratio: 1/1)' : '(max-width: 767px)').matches;
+      // The 2160-wide file only on a desktop-sized window with more than 2000 physical pixels across.
+      const big = !phone && !!v.dataset.wide && w.innerWidth >= 1024 && w.innerWidth * (w.devicePixelRatio || 1) > 2000;
+      const k = phone ? 'phone' : big ? 'wide' : 'desk';
+      const dims = phone ? [1080, 1920] : big ? [2160, 1216] : [1920, 1080];
+      let src = v.dataset[k];
+      const pick = v.dataset[k + 'Av1'] ? av1(k, dims[0], dims[1], phone).then((ok) => { if (ok) src = v.dataset[k + 'Av1']; }) : Promise.resolve();
       if (phone && v.dataset.posterPhone) v.poster = v.dataset.posterPhone;
-      let loaded = false;
+      let loaded = false, seen = false;
+      const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
       v.addEventListener('playing', () => {
         v.classList.add('is-playing');
         const h = v.closest('[data-hero]');
         if (h) h.classList.add('is-playing');
       }, { once: true });
       const vio = new IntersectionObserver(([en]) => {
-        if (en.isIntersecting) {
-          if (!loaded) { v.src = src; loaded = true; }
-          const p = v.play();
-          if (p && p.catch) p.catch(() => {});
+        seen = en.isIntersecting;
+        if (seen) {
+          if (!loaded) { loaded = true; pick.then(() => { v.src = src; if (seen) go(); }); return; }
+          go();
         } else if (loaded) v.pause();
       }, { rootMargin: '200px 0px' });
       vio.observe(v.closest('section') || v);

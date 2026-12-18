@@ -9,7 +9,7 @@ Every page of the preview is marked noindex, so search engines leave it alone.
 * A total redesign that keeps the brand: the white popo, octopus and jito wordmark, the brand blue and green, and the voice of the live site ("crazy fresh, super delish and simply addictive").
 * The look is all black with Mexican accents (rosa, marigold, turquoise and chile, plus the brand green and blue), glass panels over photographs, bento tiles with hard edges, papel picado garlands, lotería cards and a specials ticker.
 * Depth comes from framed photographs that cross the seams between sections and sit on solid colour seats.
-* Motion: scroll reveals, a lotería row that moves sideways as you scroll, gentle parallax, a looping hero film and hover lifts on cards and photos. Under reduced motion everything is still.
+* Motion: scroll reveals, a lotería row that moves sideways as you scroll, gentle parallax, the restaurant's own reel looping behind the hero and hover lifts on cards and photos. Under reduced motion everything is still.
 
 ## Pages
 
@@ -19,7 +19,7 @@ Every item, price and note on the live menus is carried over as text, with struc
 
 ## Media
 
-The photographs of the restaurant, its food and its people come from www.popojito.com. Nine stills and two short loops were generated for this pitch with fal (FLUX) and Higgsfield (Flare and Kling). They are labelled as AI generated in their file metadata and in the page markup (data-generated="ai"). They set the mood in backdrops and textures, and none is captioned as a dish.
+The photographs of the restaurant, its food and its people come from www.popojito.com. The film behind the home page hero is the restaurant's own reel from that site, upscaled from 720x1280 to 2160x3840 with SeedVR2, a generative AI video upscaler, and framed shot by shot for wide screens. The upscaler rebuilds fine detail the original lacks (skin, hair, wood and paint texture), so up close some of that detail is the model's estimate; the people, lettering, cuts and timing are the original's, and the files say so in their metadata. Eight stills and one short loop were generated for this pitch with fal (FLUX) and Higgsfield (Kling). They are labelled as AI generated in their file metadata and in the page markup (data-generated="ai"). They set the mood in backdrops and textures, and none is captioned as a dish.
 
 ## Not connected yet
 
